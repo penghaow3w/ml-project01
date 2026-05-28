@@ -1,0 +1,102 @@
+# GitHub 推送步骤记录
+
+> 项目: 荷兰租房价格预测 (Kamernet + PyTorch)
+> 仓库: https://github.com/penghaow3w/ml-project01
+> 本地路径: F:\ml\ml-project01
+
+---
+
+## 一、环境准备（一次性，已配置好无需重复）
+
+### 1. hosts 文件（绕过 DNS 封锁）
+
+以管理员身份打开 PowerShell，执行：
+
+```powershell
+Add-Content -Path C:\Windows\System32\drivers\etc\hosts -Value "20.205.243.166 github.com" -Force
+Add-Content -Path C:\Windows\System32\drivers\etc\hosts -Value "20.205.243.166 api.github.com" -Force
+```
+
+> 如果 IP 失效，去 https://www.ipaddress.com/ 查 github.com 新 IP 替换。
+
+### 2. SSH 配置（已生成）
+
+SSH 密钥路径: `C:\Users\wRise\.ssh\id_ed25519`
+SSH 公钥已添加到 GitHub: https://github.com/settings/keys
+
+验证连接：
+```powershell
+ssh -T git@github.com
+```
+
+---
+
+## 二、日常推送步骤
+
+### 修改代码后推送到 GitHub
+
+```powershell
+# 1. 进入项目
+F:
+cd F:\ml\ml-project01
+
+# 2. 查看改动
+git status
+
+# 3. 添加所有改动
+git add .
+
+# 4. 提交
+git commit -m "描述你改了什么"
+
+# 5. 推送（国内需要挂 VPN）
+$env:GIT_SSH_COMMAND = "ssh -o StrictHostKeyChecking=accept-new"
+git push origin main
+```
+
+### 一步到位版（复制整段执行）
+
+```powershell
+F:; cd F:\ml\ml-project01; git add .; git commit -m "update"; $env:GIT_SSH_COMMAND = "ssh -o StrictHostKeyChecking=accept-new"; git push origin main
+```
+
+---
+
+## 三、注意事项（踩坑记录）
+
+| 问题 | 解决方案 |
+|---|---|
+| `Could not resolve host: github.com` | 1. 开 VPN  2. 确保 hosts 文件有 github.com 映射 |
+| `Host key verification failed` | 加 `$env:GIT_SSH_COMMAND = "ssh -o StrictHostKeyChecking=accept-new"` |
+| `Repository not found` | 确认仓库名和用户名: `git remote -v` |
+| 远程地址不对 | `git remote set-url origin git@github.com:penghaow3w/ml-project01.git` |
+| `Connection was reset` (HTTPS) | **改用 SSH 协议**，不要用 HTTPS |
+| `Permission denied (publickey)` | 检查 SSH 密钥是否加到 GitHub Settings > SSH Keys |
+
+---
+
+## 四、首次克隆到新电脑
+
+```powershell
+git clone git@github.com:penghaow3w/ml-project01.git
+cd ml-project01
+python -m venv venv
+venv\Scripts\pip.exe install -r requirements.txt
+```
+
+> 新电脑也需要配置 hosts 文件 + 新 SSH 密钥 + 加到 GitHub。
+
+---
+
+## 五、当前 Git 配置信息
+
+```
+用户名:    wRise
+邮箱:      penghaow3w@gmail.com
+GitHub:    penghaow3w
+远程仓库:  git@github.com:penghaow3w/ml-project01.git
+SSH 密钥:  C:\Users\wRise\.ssh\id_ed25519
+hosts IP:  20.205.243.166
+分枝:      main
+协议:      SSH (非 HTTPS)
+```
