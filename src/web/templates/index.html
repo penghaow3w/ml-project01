@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dutch Rent Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Dutch Rent Predictor</h1>
+            <p class="subtitle">Predict monthly rent for rooms &amp; apartments in the Netherlands</p>
+        </header>
+
+        <main>
+            <div class="form-card">
+                <form id="predict-form">
+                    <div class="form-section">
+                        <h3>Basic Information</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="city">City <span class="required">*</span></label>
+                                <select id="city" name="city" required>
+                                    <option value="">-- Select City --</option>
+                                    {% for city in cities %}
+                                    <option value="{{ city }}">{{ city }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="size_m2">Size (m&sup2;) <span class="required">*</span></label>
+                                <input type="number" id="size_m2" name="size_m2" min="5" max="500" step="1" placeholder="e.g. 25" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="room_type">Property Type</label>
+                                <select id="room_type" name="room_type">
+                                    <option value="">-- Any --</option>
+                                    {% for pt in property_types %}
+                                    <option value="{{ pt }}">{{ pt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="furnishing">Furnishing</label>
+                                <select id="furnishing" name="furnishing">
+                                    <option value="">-- Any --</option>
+                                    {% for fo in furnishing_options %}
+                                    <option value="{{ fo }}">{{ fo }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="includes_utilities">Utilities Included</label>
+                                <select id="includes_utilities" name="includes_utilities">
+                                    <option value="no">No</option>
+                                    <option value="yes">Yes</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ideal_tenant_count">Ideal Tenant Count</label>
+                                <select id="ideal_tenant_count" name="ideal_tenant_count">
+                                    <option value="">-- Any --</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Filters (Match Kamernet Options)</h3>
+                        <div class="filter-grid">
+                            <div class="filter-category">
+                                <h4>Facilities</h4>
+                                {% for fac in facilities_options %}
+                                <label><input type="checkbox" name="facilities" value="{{ fac }}"> {{ fac }}</label>
+                                {% endfor %}
+                            </div>
+                            <div class="filter-category">
+                                <h4>Availability</h4>
+                                <label><input type="radio" name="availability" value=""> Any</label>
+                                <label><input type="radio" name="availability" value="Indefinite period"> Indefinite period</label>
+                                <label><input type="radio" name="availability" value="Temporary"> Temporary</label>
+                            </div>
+                            <div class="filter-category">
+                                <h4>Gender</h4>
+                                <label><input type="radio" name="gender" value=""> Any</label>
+                                <label><input type="radio" name="gender" value="male"> Male</label>
+                                <label><input type="radio" name="gender" value="female"> Female</label>
+                            </div>
+                            <div class="filter-category">
+                                <h4>Status</h4>
+                                {% for s in status_options %}
+                                <label><input type="checkbox" name="status" value="{{ s }}"> {{ s }}</label>
+                                {% endfor %}
+                            </div>
+                            <div class="filter-category">
+                                <h4>Other</h4>
+                                {% for o in other_options %}
+                                <label><input type="checkbox" name="other" value="{{ o }}"> {{ o }}</label>
+                                {% endfor %}
+                            </div>
+                            <div class="filter-category">
+                                <h4>Roommates Number</h4>
+                                <select id="roommates_number" name="roommates_number">
+                                    <option value="">-- Any --</option>
+                                    {% for rn in roommates_numbers %}
+                                    <option value="{{ rn }}">{{ rn }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="filter-category">
+                                <h4>Roommates' Gender</h4>
+                                <label><input type="radio" name="roommates_gender" value=""> Any</label>
+                                {% for rg in roommates_genders %}
+                                <label><input type="radio" name="roommates_gender" value="{{ rg }}"> {{ rg }}</label>
+                                {% endfor %}
+                            </div>
+                            <div class="filter-category">
+                                <h4>Owner Type</h4>
+                                <label><input type="radio" name="owner_type" value=""> Any</label>
+                                {% for ot in owner_types %}
+                                <label><input type="radio" name="owner_type" value="{{ ot }}"> {{ ot }}</label>
+                                {% endfor %}
+                            </div>
+                            <div class="filter-category">
+                                <h4>Age Range</h4>
+                                <div class="age-row">
+                                    <input type="number" id="age_min" name="age_min" min="16" max="99" placeholder="Min age" class="age-input">
+                                    <span class="age-sep">to</span>
+                                    <input type="number" id="age_max" name="age_max" min="16" max="99" placeholder="Max age" class="age-input">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="predict-btn" class="btn-predict">
+                        Predict Rent
+                    </button>
+                </form>
+
+                <div id="result" class="result-card hidden">
+                    <h2>Predicted Monthly Rent</h2>
+                    <div class="price-display">
+                        <span class="currency">&euro;</span>
+                        <span id="predicted-price">--</span>
+                    </div>
+                    <p class="price-note">per month</p>
+                </div>
+
+                <div id="error" class="error-card hidden">
+                    <p id="error-message"></p>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by PyTorch &middot; Data from Kamernet</p>
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('predict-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const resultDiv = document.getElementById('result');
+            const errorDiv = document.getElementById('error');
+            resultDiv.classList.add('hidden');
+            errorDiv.classList.add('hidden');
+
+            const btn = document.getElementById('predict-btn');
+            btn.disabled = true;
+            btn.textContent = 'Predicting...';
+
+            const fd = new FormData(this);
+            const data = {};
+
+            data.city = fd.get('city');
+            data.size_m2 = parseFloat(fd.get('size_m2')) || null;
+            data.room_type = fd.get('room_type') || '';
+            data.furnishing = fd.get('furnishing') || '';
+            data.includes_utilities = fd.get('includes_utilities') || 'no';
+
+            const facilities = fd.getAll('facilities');
+            if (facilities.length > 0) data.facilities = facilities;
+
+            data.availability = fd.get('availability') || '';
+            data.gender = fd.get('gender') || '';
+
+            const idealCount = fd.get('ideal_tenant_count');
+            if (idealCount) data.ideal_tenant_count = parseInt(idealCount);
+
+            const ageMin = fd.get('age_min');
+            if (ageMin) data.age_min = parseInt(ageMin);
+
+            const ageMax = fd.get('age_max');
+            if (ageMax) data.age_max = parseInt(ageMax);
+
+            const statusVals = fd.getAll('status');
+            if (statusVals.length > 0) data.status = statusVals;
+
+            const otherVals = fd.getAll('other');
+            if (otherVals.length > 0) data.other = otherVals;
+
+            data.roommates_number = fd.get('roommates_number') || '';
+            data.roommates_gender = fd.get('roommates_gender') || '';
+            data.owner_type = fd.get('owner_type') || '';
+
+            try {
+                const resp = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await resp.json();
+
+                if (resp.ok) {
+                    document.getElementById('predicted-price').textContent =
+                        result.predicted_rent.toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+                    resultDiv.classList.remove('hidden');
+                    resultDiv.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    document.getElementById('error-message').textContent =
+                        result.error || 'Prediction failed.';
+                    errorDiv.classList.remove('hidden');
+                }
+            } catch (err) {
+                document.getElementById('error-message').textContent =
+                    'Network error. Please check your connection.';
+                errorDiv.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Predict Rent';
+            }
+        });
+    </script>
+</body>
+</html>
